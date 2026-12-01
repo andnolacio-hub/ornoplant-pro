@@ -1,0 +1,12 @@
+{
+  "name":"OrnoPlant Pro - Paisagismo",
+  "short_name":"OrnoPlant",
+  "description":"Planejamento de jardins, catálogo de plantas e orçamento de paisagismo",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"any",
+  "background_color":"#f3f6f1",
+  "theme_color":"#24543c",
+  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
