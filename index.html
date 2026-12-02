@@ -104,4 +104,85 @@ document.getElementById('generate').onclick=makeProposal;document.getElementById
   if(budget)new MutationObserver(atualizarPainel).observe(budget,{childList:true,subtree:true,characterData:true});
 })();
 </script>
-<!-- fim do bloco empresarial --></body></html>
+<!-- fim do bloco empresarial -->
+<section class="card" id="painelIA">
+  <h2>7. 🌱 Criar jardim com inteligência artificial</h2>
+  <p>Envie a foto do cliente e transforme o espaço com um projeto de paisagismo.</p>
+
+  <label>Fotografia do espaço</label>
+  <input type="file" id="fotoIA" accept="image/*">
+
+  <label>Estilo do jardim</label>
+  <select id="estiloIA">
+    <option value="Tropical">Tropical</option>
+    <option value="Mata Atlântica">Mata Atlântica</option>
+    <option value="Moderno">Moderno</option>
+    <option value="Minimalista">Minimalista</option>
+    <option value="Jardim de piscina">Jardim de piscina</option>
+    <option value="Jardim contemporâneo">Contemporâneo</option>
+  </select>
+
+  <label>Detalhes adicionais</label>
+  <textarea id="detalhesIA" rows="3"
+    placeholder="Ex.: palmeira fênix, moreia, cordeline e pedra branca..."></textarea>
+
+  <button type="button" id="criarJardimIA">
+    🌿 GERAR MEU JARDIM COM IA
+  </button>
+
+  <p id="statusIA" aria-live="polite"></p>
+  <img id="resultadoIA" class="preview hidden" alt="Jardim criado pela IA">
+</section>
+
+<script>
+(() => {
+  const API = "https://ornoplant-pro-1.onrender.com";
+
+  document.getElementById("criarJardimIA").onclick = async () => {
+    const foto = document.getElementById("fotoIA").files[0];
+    const status = document.getElementById("statusIA");
+    const resultado = document.getElementById("resultadoIA");
+
+    if (!foto) {
+      status.textContent = "Selecione uma fotografia primeiro.";
+      return;
+    }
+
+    if (!foto.type.startsWith("image/") || foto.size > 10 * 1024 * 1024) {
+      status.textContent = "Escolha uma imagem válida de até 10 MB.";
+      return;
+    }
+
+    const dados = new FormData();
+    dados.append("foto", foto);
+    dados.append("estilo", document.getElementById("estiloIA").value);
+    dados.append("plantas",
+      document.getElementById("detalhesIA").value || "Plantas ornamentais");
+
+    status.textContent = "Criando seu jardim... Aguarde.";
+    resultado.classList.add("hidden");
+
+    try {
+      const resposta = await fetch(API + "/api/jardim", {
+        method: "POST",
+        body: dados
+      });
+
+      const info = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(info.erro || "Falha ao gerar o projeto.");
+      }
+
+      resultado.src = "data:image/png;base64," + info.imagem;
+      resultado.classList.remove("hidden");
+      status.textContent = "Jardim criado com sucesso!";
+    } catch (erro) {
+      status.textContent = "Não foi possível gerar: " + erro.message;
+    }
+  };
+})();
+</script>
+</body>
+</html>
+ 
