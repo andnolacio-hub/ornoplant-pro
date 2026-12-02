@@ -231,5 +231,431 @@ document.getElementById("criarJardimIA").addEventListener("click", function () {
 });
 </script>
 </body>
-</html>
+</html
  
+<script>
+const banco = {
+  clientes: JSON.parse(localStorage.getItem("op_clientes") || "[]"),
+  projetos: JSON.parse(localStorage.getItem("op_projetos") || "[]"),
+  plantas: JSON.parse(localStorage.getItem("op_plantas") || "[]"),
+  orcamentos: JSON.parse(localStorage.getItem("op_orcamentos") || "[]")
+};
+
+function persistir() {
+  Object.keys(banco).forEach(chave => {
+    localStorage.setItem("op_" + chave, JSON.stringify(banco[chave]));
+  });
+  atualizarPainel();
+}
+
+function abrirTela(id, botao) {
+  document.querySelectorAll("main section").forEach(secao => {
+    secao.classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("active");
+  });
+  if(botao) botao.classList.add("active");
+}
+
+function salvarEmpresa() {
+  const nome = document.getElementById("nomeEmpresa").value.trim();
+  if(!nome) return alert("Informe o nome da empresa.");
+
+  const empresa = {
+    nome,
+    cnpj: document.getElementById("cnpj").value,
+    telefone: document.getElementById("telefoneEmpresa").value,
+    email: document.getElementById("emailEmpresa").value,
+    endereco: document.getElementById("enderecoEmpresa").value
+  };
+
+  localStorage.setItem("op_empresa", JSON.stringify(empresa));
+  document.getElementById("empresaTopo").textContent = nome;
+  alert("Empresa cadastrada com sucesso!");
+}
+
+function carregarEmpresa() {
+  const empresa = JSON.parse(localStorage.getItem("op_empresa") || "null");
+  if(!empresa) return;
+
+  document.getElementById("nomeEmpresa").value = empresa.nome || "";
+  document.getElementById("cnpj").value = empresa.cnpj || "";
+  document.getElementById("telefoneEmpresa").value = empresa.telefone || "";
+  document.getElementById("emailEmpresa").value = empresa.email || "";
+  document.getElementById("enderecoEmpresa").value = empresa.endereco || "";
+  document.getElementById("empresaTopo").textContent = empresa.nome;
+}
+
+function salvarCliente() {
+  const nome = document.getElementById("clienteNome").value.trim();
+  if(!nome) return alert("Informe o nome do cliente.");
+
+  banco.clientes.push({
+    id: Date.now(),
+    nome,
+    telefone: document.getElementById("clienteTelefone").value,
+    endereco: document.getElementById("clienteEndereco").value
+  });
+
+  persistir();
+  renderizarClientes();
+
+  ["clienteNome","clienteTelefone","clienteEndereco"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  alert("Cliente cadastrado!");
+}
+
+function renderizarClientes() {
+  const area = document.getElementById("listaClientes");
+  area.innerHTML = banco.clientes.map(c => `
+    <div class="painel">
+      <strong>${escapar(c.nome)}</strong>
+      <p>Telefone: ${escapar(c.telefone)}</p>
+      <p>Endereço: ${escapar(c.endereco)}</p>
+      <button class="btn" onclick="excluirItem('clientes',${c.id})">Excluir</button>
+    </div>
+  `).join("");
+}
+
+function salvarProjeto() {
+  const nome = document.getElementById("projetoNome").value.trim();
+  if(!nome) return alert("Informe o nome do projeto.");
+
+  banco.projetos.push({
+    id: Date.now(),
+    nome,
+    cliente: document.getElementById("projetoCliente").value,
+    area: document.getElementById("projetoArea").value,
+    estilo: document.getElementById("projetoEstilo").value
+  });
+
+  persistir();
+  renderizarProjetos();
+
+  ["projetoNome","projetoCliente","projetoArea"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  alert("Projeto cadastrado!");
+}
+
+function renderizarProjetos() {
+  document.getElementById("listaProjetos").innerHTML =
+    banco.projetos.map(p => `
+      <div class="painel">
+        <strong>${escapar(p.nome)}</strong>
+        <p>Cliente: ${escapar(p.cliente)}</p>
+        <p>Área: ${escapar(p.area)} m²</p>
+        <p>Estilo: ${escapar(p.estilo)}</p>
+        <button class="btn" onclick="excluirItem('projetos',${p.id})">Excluir</button>
+      </div>
+    `).join("");
+}
+
+function salvarPlanta() {
+  const nome = document.getElementById("plantaNome").value.trim();
+  if(!nome) return alert("Informe o nome da planta.");
+
+  banco.plantas.push({
+    id: Date.now(),
+    nome,
+    categoria: document.getElementById("plantaCategoria").value
+  });
+
+  persistir();
+  renderizarPlantas();
+
+  document.getElementById("plantaNome").value = "";
+  alert("Planta cadastrada!");
+}
+
+function renderizarPlantas() {
+  document.getElementById("listaPlantas").innerHTML =
+    banco.plantas.map(p => `
+      <div class="painel">
+        <strong>🌿 ${escapar(p.nome)}</strong>
+        <p>Categoria: ${escapar(p.categoria)}</p>
+        <button class="btn" onclick="excluirItem('plantas',${p.id})">Excluir</button>
+      </div>
+    `).join("");
+}
+
+function salvarOrcamento() {
+  const cliente = document.getElementById("orcCliente").value.trim();
+  const descricao = document.getElementById("orcDescricao").value.trim();
+  const valor = Number(document.getElementById("orcValor").value);
+
+  if(!cliente || !descricao || !valor || valor < 0) {
+    return alert("Preencha os dados corretamente.");
+  }
+
+  banco.orcamentos.push({
+    id: Date.now(),
+    cliente,
+    descricao,
+    valor
+  });
+
+  persistir();
+  renderizarOrcamentos();
+
+  ["orcCliente","orcDescricao","orcValor"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  alert("Orçamento salvo!");
+}
+
+function renderizarOrcamentos() {
+  document.getElementById("listaOrcamentos").innerHTML =
+    banco.orcamentos.map(o => `
+      <div class="painel">
+        <strong>${escapar(o.cliente)}</strong>
+        <p>${escapar(o.descricao)}</p>
+        <p><strong>R$ ${Number(o.valor).toFixed(2).replace(".",",")}</strong></p>
+        <button class="btn" onclick="excluirItem('orcamentos',${o.id})">Excluir</button>
+      </div>
+    `).join("");
+}
+
+function excluirItem(tipo, id) {
+  if(!confirm("Deseja realmente excluir este registro?")) return;
+
+  banco[tipo] = banco[tipo].filter(item => item.id !== id);
+  persistir();
+
+  if(tipo === "clientes") renderizarClientes();
+  if(tipo === "projetos") renderizarProjetos();
+  if(tipo === "plantas") renderizarPlantas();
+  if(tipo === "orcamentos") renderizarOrcamentos();
+}
+
+function atualizarPainel() {
+  document.getElementById("totalClientes").textContent = banco.clientes.length;
+  document.getElementById("totalProjetos").textContent = banco.projetos.length;
+  document.getElementById("totalPlantas").textContent = banco.plantas.length;
+  document.getElementById("totalOrcamentos").textContent = banco.orcamentos.length;
+}
+
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[caractere]);
+}
+
+function iniciarOrnoPlant() {
+  carregarEmpresa();
+  renderizarClientes();
+  renderizarProjetos();
+  renderizarPlantas();
+  renderizarOrcamentos();
+  atualizarPainel();
+}
+
+iniciarOrnoPlant();
+</script>
+
+<style>
+.ferramentas {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin-top:15px;
+}
+.ferramenta {
+  background:#edf4eb;
+  padding:16px;
+  border-radius:10px;
+}
+.ferramenta strong {
+  color:#24543c;
+  display:block;
+  margin-bottom:8px;
+}
+.foto-preview {
+  width:100%;
+  max-height:400px;
+  object-fit:contain;
+  border-radius:12px;
+  margin-top:15px;
+  background:#eee;
+}
+@media print {
+  header,nav,.btn,input,select,textarea {
+    display:none!important;
+  }
+  main {
+    padding:0;
+  }
+  .painel {
+    break-inside:avoid;
+  }
+}
+</style>
+
+<section id="simulador" class="hidden">
+  <h1>Simulador de jardins</h1>
+  <p class="subtitulo">Envie uma fotografia do espaço para iniciar seu projeto.</p>
+
+  <div class="painel">
+    <h2>📸 Fotografia do terreno</h2>
+    <input type="file" id="fotoTerreno" accept="image/*">
+    <img id="imagemTerreno" class="foto-preview hidden">
+    <p id="statusFoto">Nenhuma fotografia selecionada.</p>
+  </div>
+
+  <div class="painel">
+    <h2>🌿 Informações do projeto</h2>
+    <label>Estilo desejado</label>
+    <select id="estiloSimulador">
+      <option>Jardim tropical</option>
+      <option>Mata Atlântica</option>
+      <option>Jardim moderno</option>
+      <option>Jardim contemporâneo</option>
+      <option>Jardim minimalista</option>
+    </select>
+    <label>Descrição das ideias</label>
+    <textarea id="descricaoSimulador" placeholder="Ex.: palmeiras, pedras brancas, iluminação, pergolado..."></textarea>
+    <button class="btn" onclick="prepararProjetoVisual()">Preparar projeto</button>
+    <div id="resultadoSimulador"></div>
+  </div>
+</section>
+
+<section id="materiais" class="hidden">
+  <h1>Calculadora de materiais</h1>
+  <p class="subtitulo">Estimativa de custos para implantação do jardim.</p>
+
+  <div class="painel">
+    <label>Área do jardim (m²)</label>
+    <input type="number" id="areaJardim" placeholder="100">
+
+    <label>Preço por m² de grama (R$)</label>
+    <input type="number" id="precoGrama" placeholder="25">
+
+    <label>Preço por m² de pedra (R$)</label>
+    <input type="number" id="precoPedra" placeholder="45">
+
+    <label>Preço das plantas (R$)</label>
+    <input type="number" id="precoPlantas" placeholder="500">
+
+    <label>Mão de obra (R$)</label>
+    <input type="number" id="maoObra" placeholder="1000">
+
+    <label>Outros custos (R$)</label>
+    <input type="number" id="outrosCustos" placeholder="200">
+
+    <button class="btn" onclick="calcularMateriais()">Calcular orçamento</button>
+    <div id="resultadoMateriais"></div>
+  </div>
+</section>
+
+<section id="relatorios" class="hidden">
+  <h1>Relatórios</h1>
+  <p class="subtitulo">Resumo geral da sua empresa.</p>
+  <div class="painel" id="relatorioConteudo"></div>
+  <button class="btn" onclick="window.print()">Imprimir relatório</button>
+</section>
+
+<script>
+function prepararProjetoVisual() {
+  const foto = document.getElementById("fotoTerreno").files[0];
+  if(!foto) return alert("Selecione uma fotografia primeiro.");
+
+  const estilo = document.getElementById("estiloSimulador").value;
+  const descricao = document.getElementById("descricaoSimulador").value;
+
+  document.getElementById("resultadoSimulador").innerHTML = `
+    <div class="painel">
+      <h2>Projeto preparado</h2>
+      <p><strong>Estilo:</strong> ${escapar(estilo)}</p>
+      <p><strong>Descrição:</strong> ${escapar(descricao)}</p>
+      <p>A fotografia está carregada. Para gerar uma simulação visual realista sobre ela, será necessário conectar um serviço de inteligência artificial.</p>
+    </div>
+  `;
+}
+
+document.getElementById("fotoTerreno").addEventListener("change", function() {
+  const arquivo = this.files[0];
+  if(!arquivo) return;
+
+  const imagem = document.getElementById("imagemTerreno");
+  imagem.src = URL.createObjectURL(arquivo);
+  imagem.classList.remove("hidden");
+
+  document.getElementById("statusFoto").textContent =
+    "Fotografia carregada: " + arquivo.name;
+});
+
+function calcularMateriais() {
+  const area = Number(document.getElementById("areaJardim").value);
+  if(!area || area <= 0) return alert("Informe uma área válida.");
+
+  const grama = area * Number(document.getElementById("precoGrama").value || 0);
+  const pedra = area * Number(document.getElementById("precoPedra").value || 0);
+  const plantas = Number(document.getElementById("precoPlantas").value || 0);
+  const maoObra = Number(document.getElementById("maoObra").value || 0);
+  const outros = Number(document.getElementById("outrosCustos").value || 0);
+
+  const total = grama + pedra + plantas + maoObra + outros;
+
+  document.getElementById("resultadoMateriais").innerHTML = `
+    <div class="painel">
+      <h2>Resultado do orçamento</h2>
+      <p>Grama: R$ ${grama.toFixed(2)}</p>
+      <p>Pedras: R$ ${pedra.toFixed(2)}</p>
+      <p>Plantas: R$ ${plantas.toFixed(2)}</p>
+      <p>Mão de obra: R$ ${maoObra.toFixed(2)}</p>
+      <p>Outros: R$ ${outros.toFixed(2)}</p>
+      <h2>Total: R$ ${total.toFixed(2).replace(".",",")}</h2>
+      <button class="btn" onclick="window.print()">Imprimir orçamento</button>
+    </div>
+  `;
+}
+
+function atualizarRelatorio() {
+  const area = document.getElementById("relatorioConteudo");
+  if(!area) return;
+
+  area.innerHTML = `
+    <h2>OrnoPlant Pro</h2>
+    <p>Clientes: ${banco.clientes.length}</p>
+    <p>Projetos: ${banco.projetos.length}</p>
+    <p>Plantas: ${banco.plantas.length}</p>
+    <p>Orçamentos: ${banco.orcamentos.length}</p>
+    <p>Valor total dos orçamentos: R$ ${
+      banco.orcamentos.reduce((s,o)=>s+Number(o.valor),0).toFixed(2)
+    }</p>
+  `;
+}
+
+const menuExtra = [
+  ["simulador","📸 Simulador IA"],
+  ["materiais","🧮 Materiais"],
+  ["relatorios","📊 Relatórios"]
+];
+
+const nav = document.querySelector("nav");
+
+menuExtra.forEach(([id,nome]) => {
+  const botao = document.createElement("button");
+  botao.textContent = nome;
+  botao.onclick = () => {
+    abrirTela(id,botao);
+    if(id === "relatorios") atualizarRelatorio();
+  };
+  nav.appendChild(botao);
+});
+
+</script>
+</body>
+</html>
+
