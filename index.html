@@ -36,4 +36,72 @@ document.getElementById('search').oninput=renderCatalog;catEl.onchange=renderCat
 document.getElementById('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=document.getElementById('preview');img.src=URL.createObjectURL(f);img.classList.remove('hidden')};
 function makeProposal(){let arr=Object.values(chosen),cost=calc(),name=document.getElementById('client').value||'Projeto de paisagismo',style=document.getElementById('style').value,space=document.getElementById('space').value,finish=document.getElementById('finish').value,area=document.getElementById('area').value,sun=document.getElementById('sun').value,notes=document.getElementById('notes').value;let text=`${name}\nÁrea: ${space}${area?' · '+area+' m²':''}\nEstilo: ${style}\nAcabamento: ${finish}\nCondições: ${sun||'não informado'}\n\nPLANTAS\n${arr.map(p=>`• ${p.qty} × ${p.name} (${brl(p.price)} cada = ${brl(p.qty*p.price)})`).join('\n')||'Nenhuma planta selecionada'}\n\nSubtotal de plantas: ${brl(cost.plantTotal)}\nMateriais e serviços: ${brl(cost.mat)}\nTOTAL ESTIMADO: ${brl(cost.total)}\n\nObservações: ${notes||'—'}\n\nCONCEITO DE IMPLANTAÇÃO\nDistribuir plantas maiores como pontos focais e elementos de fundo; usar plantas de porte médio para preencher o plano intermediário e forrações para bordas. Manter caminhos e áreas de circulação livres. Confirmar drenagem, incidência solar, espaçamento adulto e compatibilidade com pets/crianças antes da compra.\n\nPROMPT PARA VISUALIZAÇÃO POR IA\nCrie uma simulação fotorealista de paisagismo sobre a fotografia original do espaço. Preservar paredes, pisos, construções, piscina, medidas e elementos existentes que não foram indicados para alteração. Estilo ${style}, área ${space}, acabamento ${finish}. Plantas escolhidas: ${arr.map(p=>p.qty+' '+p.name).join(', ')||'sugerir plantas compatíveis'}. Respeitar as condições de luz ${sun||'não informadas'}. Não colocar plantas sobre pisos ou áreas de circulação.`;let div=document.getElementById('proposal');div.innerHTML='<div class="result"></div><button class="secondary" id="copyproposal" style="margin-top:10px">Copiar proposta</button>';div.querySelector('.result').textContent=text;div.querySelector('#copyproposal').onclick=()=>navigator.clipboard.writeText(text).then(()=>alert('Proposta copiada!')).catch(()=>alert('Copie manualmente o texto da proposta.'));return text}
 document.getElementById('generate').onclick=makeProposal;document.getElementById('print').onclick=()=>{makeProposal();window.print()};document.getElementById('save').onclick=()=>{let data={chosen,fields:['client','area','sun','style','space','finish','budget','notes','stone','mulch','soil','fert','edge','light','labor','other'].reduce((o,id)=>{o[id]=document.getElementById(id).value;return o},{})};localStorage.setItem('ornoPlantPro',JSON.stringify(data));alert('Dados salvos neste navegador/aparelho.')};document.getElementById('load').onclick=()=>{let data=JSON.parse(localStorage.getItem('ornoPlantPro')||'null');if(!data){alert('Nenhum projeto salvo neste aparelho.');return}chosen=data.chosen||{};Object.entries(data.fields||{}).forEach(([id,v])=>{let e=document.getElementById(id);if(e)e.value=v});renderChosen();renderCatalog();alert('Projeto carregado!')};
-</script></body></html>
+</script>  <!-- ORNOPLANT PRO EMPRESARIAL - adicionar este bloco imediatamente ANTES de </body> no index.html -->
+<style>
+#empresaPro{border:1px solid #d9e4d8;border-radius:18px;padding:18px;margin:16px auto;background:#fff;max-width:1100px;box-shadow:0 4px 18px #23421a0b}
+#empresaPro h2{color:#24543c;margin:0 0 12px}
+#empresaPro .ep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#empresaPro label{display:block;font-weight:650;font-size:13px;color:#344b3a}
+#empresaPro input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #b9cbbb;border-radius:10px;margin:5px 0 12px;font:inherit}
+#empresaPro .ep-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0}
+#empresaPro .ep-stat{background:#f0f7ef;border:1px solid #d9e4d8;border-radius:13px;padding:13px}
+#empresaPro .ep-stat strong{display:block;font-size:23px;color:#24543c}
+#empresaPro button{background:#24543c;color:#fff;border:0;border-radius:10px;padding:11px 15px;font-weight:700}
+#empresaPro .ep-help{font-size:12px;color:#607366}
+</style>
+
+<section id="empresaPro">
+  <h2>🏢 Perfil profissional da empresa</h2>
+  <p class="ep-help">Preencha os dados para identificar suas propostas comerciais. As informações ficam salvas neste aparelho.</p>
+  <div class="ep-grid">
+    <div><label>Nome da empresa / profissional</label><input id="epNome" placeholder="Ex.: OrnoPlant Paisagismo"></div>
+    <div><label>Responsável</label><input id="epResponsavel" placeholder="Nome do responsável"></div>
+    <div><label>Telefone / WhatsApp</label><input id="epTelefone" placeholder="(67) 99999-9999"></div>
+    <div><label>E-mail</label><input id="epEmail" type="email" placeholder="contato@empresa.com"></div>
+    <div><label>Cidade / Estado</label><input id="epCidade" placeholder="Campo Grande - MS"></div>
+    <div><label>CNPJ ou CPF (opcional)</label><input id="epDocumento" placeholder="Documento da empresa"></div>
+  </div>
+  <button type="button" id="epSalvar">Salvar perfil da empresa</button>
+  <div class="ep-stats">
+    <div class="ep-stat"><span>Plantas selecionadas</span><strong id="epPlantas">—</strong></div>
+    <div class="ep-stat"><span>Área do projeto</span><strong id="epArea">—</strong></div>
+    <div class="ep-stat"><span>Valor estimado</span><strong id="epTotal">—</strong></div>
+  </div>
+  <p class="ep-help">Painel local: os dados permanecem neste navegador/aparelho. Esta etapa ainda não cria contas de funcionários, sincronização na nuvem ou acesso compartilhado entre aparelhos.</p>
+</section>
+
+<script>
+(function(){
+  const ids=['Nome','Responsavel','Telefone','Email','Cidade','Documento'];
+  const keys=['epNome','epResponsavel','epTelefone','epEmail','epCidade','epDocumento'];
+  function carregar(){
+    let d={}; try{d=JSON.parse(localStorage.getItem('ornoPlantEmpresa')||'{}')}catch(e){}
+    keys.forEach(k=>{const el=document.getElementById(k);if(el)el.value=d[k]||''});
+  }
+  function salvar(){
+    const d={}; keys.forEach(k=>d[k]=document.getElementById(k).value.trim());
+    localStorage.setItem('ornoPlantEmpresa',JSON.stringify(d));
+    alert('Perfil da empresa salvo neste aparelho!');
+  }
+  function atualizarPainel(){
+    const escolhidas=document.querySelectorAll('#selected tbody tr').length;
+    const area=document.getElementById('area');
+    const total=document.querySelector('#budgetResult .total');
+    document.getElementById('epPlantas').textContent=String(escolhidas);
+    document.getElementById('epArea').textContent=(area&&area.value?area.value+' m²':'Não informado');
+    document.getElementById('epTotal').textContent=total?total.textContent.replace('Total estimado: ',''):'Calcule o orçamento';
+  }
+  document.getElementById('epSalvar').addEventListener('click',salvar);
+  carregar();
+  atualizarPainel();
+  const alvo=document.getElementById('selected');
+  if(alvo)new MutationObserver(atualizarPainel).observe(alvo,{childList:true,subtree:true});
+  ['area','calc'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.addEventListener('input',atualizarPainel);el.addEventListener('click',()=>setTimeout(atualizarPainel,100));}
+  });
+  const budget=document.getElementById('budgetResult');
+  if(budget)new MutationObserver(atualizarPainel).observe(budget,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<!-- fim do bloco empresarial --> </body></html>
