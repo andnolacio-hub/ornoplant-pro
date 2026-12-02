@@ -138,7 +138,27 @@ document.getElementById('generate').onclick=makeProposal;document.getElementById
 (() => {
   const API = "https://ornoplant-pro-1.onrender.com";
 
-  document.getElementById("criarJardimIA").onclick = async () => {
+  document.getElementById("criarJardimIA").onclick = () => {
+  const foto = document.getElementById("fotoIA").files[0];
+  const status = document.getElementById("statusIA");
+  const resultado = document.getElementById("resultadoIA");
+
+  if (!foto) {
+    status.textContent = "Selecione uma foto primeiro.";
+    return;
+  }
+
+  const leitor = new FileReader();
+
+  leitor.onload = () => {
+    resultado.src = leitor.result;
+    resultado.classList.remove("hidden");
+    status.textContent =
+      "Foto carregada! Agora podemos preparar a simulação do jardim sem custos de API.";
+  };
+
+  leitor.readAsDataURL(foto);
+}; () => {
     const foto = document.getElementById("fotoIA").files[0];
     const status = document.getElementById("statusIA");
     const resultado = document.getElementById("resultadoIA");
