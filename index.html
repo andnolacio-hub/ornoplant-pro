@@ -202,6 +202,33 @@ document.getElementById('generate').onclick=makeProposal;document.getElementById
     }
   };
 })();
+<script>
+document.getElementById("criarJardimIA").addEventListener("click", function () {
+  const foto = document.getElementById("fotoIA").files[0];
+  const status = document.getElementById("statusIA");
+  const resultado = document.getElementById("resultadoIA");
+
+  if (!foto) {
+    status.textContent = "Selecione uma fotografia primeiro.";
+    return;
+  }
+
+  status.textContent = "Carregando fotografia...";
+
+  const leitor = new FileReader();
+
+  leitor.onload = function () {
+    resultado.src = leitor.result;
+    resultado.classList.remove("hidden");
+    status.textContent = "Fotografia carregada com sucesso!";
+  };
+
+  leitor.onerror = function () {
+    status.textContent = "Não foi possível abrir a fotografia.";
+  };
+
+  leitor.readAsDataURL(foto);
+});
 </script>
 </body>
 </html>
